@@ -15,6 +15,9 @@
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
+CREATE DATABASE IF NOT EXISTS `projetojeves` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci */;
+USE `projetojeves`;
+
 --
 -- Table structure for table `alunos`
 --
@@ -60,7 +63,7 @@ CREATE TABLE `categorias` (
   `idade_max` int(11) NOT NULL,
   `genero` varchar(20) NOT NULL,
   PRIMARY KEY (`id`),
-  CONSTRAINT `chk_categorias_idade` CHECK (`idade_min` <= `idade_max`),
+  CONSTRAINT `chk_categorias_idade` CHECK (`idade_min` >= 0 AND `idade_min` <= `idade_max`),
   CONSTRAINT `chk_categorias_genero` CHECK (`genero` in ('masculino','feminino','misto'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -92,7 +95,8 @@ CREATE TABLE `equipe_alunos` (
   UNIQUE KEY `uq_equipe_camisa` (`equipe_id`,`numero_camisa`),
   KEY `fk_ea_aluno` (`atleta_id`),
   CONSTRAINT `fk_ea_aluno` FOREIGN KEY (`atleta_id`) REFERENCES `alunos` (`id`) ON UPDATE CASCADE,
-  CONSTRAINT `fk_ea_equipe` FOREIGN KEY (`equipe_id`) REFERENCES `equipes` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+  CONSTRAINT `fk_ea_equipe` FOREIGN KEY (`equipe_id`) REFERENCES `equipes` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `chk_ea_camisa` CHECK (`numero_camisa` IS NULL OR `numero_camisa` > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -228,10 +232,12 @@ CREATE TABLE `jogos` (
   KEY `fk_jogos_equipe_a` (`equipe_a_id`),
   KEY `fk_jogos_equipe_b` (`equipe_b_id`),
   KEY `fk_jogos_local` (`local_id`),
-  CONSTRAINT `fk_jogos_equipe_a` FOREIGN KEY (`equipe_a_id`) REFERENCES `equipes` (`id`) ON UPDATE CASCADE,
-  CONSTRAINT `fk_jogos_equipe_b` FOREIGN KEY (`equipe_b_id`) REFERENCES `equipes` (`id`) ON UPDATE CASCADE,
+  CONSTRAINT `fk_jogos_equipe_a` FOREIGN KEY (`equipe_a_id`) REFERENCES `equipes` (`id`),
+  CONSTRAINT `fk_jogos_equipe_b` FOREIGN KEY (`equipe_b_id`) REFERENCES `equipes` (`id`),
   CONSTRAINT `fk_jogos_local` FOREIGN KEY (`local_id`) REFERENCES `locais` (`id`) ON UPDATE CASCADE,
   CONSTRAINT `fk_jogos_tm` FOREIGN KEY (`torneio_modalidade_id`) REFERENCES `torneio_modalidades` (`id`) ON UPDATE CASCADE,
+  CONSTRAINT `chk_jogos_equipes` CHECK (`equipe_a_id` <> `equipe_b_id`),
+  CONSTRAINT `chk_jogos_placar` CHECK (`placar_a` >= 0 AND `placar_b` >= 0),
   CONSTRAINT `chk_jogos_status` CHECK (`status` in ('agendado','em_andamento','finalizado','adiado','cancelado'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -284,7 +290,7 @@ CREATE TABLE `modalidades` (
   `min_alunos` int(11) NOT NULL,
   `max_alunos` int(11) NOT NULL,
   PRIMARY KEY (`id`),
-  CONSTRAINT `chk_modalidades_alunos` CHECK (`min_alunos` <= `max_alunos`),
+  CONSTRAINT `chk_modalidades_alunos` CHECK (`min_alunos` > 0 AND `min_alunos` <= `max_alunos`),
   CONSTRAINT `chk_modalidades_tipo` CHECK (`individual_ou_coletiva` in ('individual','coletiva'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -318,7 +324,8 @@ CREATE TABLE `torneio_modalidades` (
   KEY `fk_tm_categoria` (`categoria_id`),
   CONSTRAINT `fk_tm_categoria` FOREIGN KEY (`categoria_id`) REFERENCES `categorias` (`id`) ON UPDATE CASCADE,
   CONSTRAINT `fk_tm_modalidade` FOREIGN KEY (`modalidade_id`) REFERENCES `modalidades` (`id`) ON UPDATE CASCADE,
-  CONSTRAINT `fk_tm_torneio` FOREIGN KEY (`torneio_id`) REFERENCES `torneios` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+  CONSTRAINT `fk_tm_torneio` FOREIGN KEY (`torneio_id`) REFERENCES `torneios` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `chk_tm_max_equipes` CHECK (`max_equipes` > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 

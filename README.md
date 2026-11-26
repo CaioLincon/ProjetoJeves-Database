@@ -21,7 +21,7 @@ O diagrama abaixo foi modelado e validado no **DBeaver**, cobrindo o ciclo de vi
 | Tabela | Descrição |
 | :--- | :--- |
 | `escolas` | Instituições de ensino participantes com dados cadastrais e contato. |
-| `usuarios` | Acessos ao sistema por perfil (`Visitante`, `Escola`, `Organizador`, `Administrador`). |
+| `usuarios` | Acessos ao sistema por perfil (`escola`, `organizador`, `admin`). |
 | `torneios` | Competições criadas por organizadores com datas de abertura, encerramento e regras. |
 | `modalidades` | Esportes ou provas (ex: futsal, vôlei, xadrez), tipo (coletivo/individual) e limites de alunos. |
 | `categorias` | Faixas etárias e divisões (ex: Sub-15, Sub-17) e gênero. |
@@ -37,10 +37,10 @@ O diagrama abaixo foi modelado e validado no **DBeaver**, cobrindo o ciclo de vi
 
 ## Regras de Negócio Refletidas no Modelo
 
-- **RN01 & RN07:** Controle rigoroso de status do torneio (`rascunho`, `inscricoes abertas`, `em andamento`, `encerrado`).
-- **RN02:** Inscrições com fluxo de aprovação (`pendente`, `aprovada`, `correcao solicitada`, `recusada`).
-- **RN06 & RN09:** Isolamento por escola: usuários institucionais e alunos pertencem obrigatoriamente a uma escola. Organizadores e administradores possuem vínculo global (`NULL`).
-- **RN08:** Partidas com controle de status (`agendado`, `em andamento`, `finalizado`), com placar consolidado ao encerramento.
+- **RN01 & RN07:** Controle rigoroso de status do torneio (`rascunho`, `inscricoes_abertas`, `em_andamento`, `encerrado`, `cancelado`).
+- **RN02:** Inscrições com fluxo de aprovação (`pendente`, `aprovada`, `rejeitada`, `cancelada`).
+- **RN06 & RN09:** Isolamento por escola: usuários institucionais e alunos pertencem obrigatoramente a uma escola. Organizadores e administradores possuem vínculo global (`NULL`).
+- **RN08:** Partidas com controle de status (`agendado`, `em_andamento`, `finalizado`, `adiado`, `cancelado`), com placar consolidado ao encerramento.
 - **Integridade & Unicidade:** Restrições `UNIQUE` compostas que impedem duplicação de categoria no mesmo torneio e duplicidade de aluno na mesma equipe.
 
 ---
@@ -57,9 +57,9 @@ O diagrama abaixo foi modelado e validado no **DBeaver**, cobrindo o ciclo de vi
    git clone https://github.com/CaioLincon/ProjetoJeves-Database.git
    ```
 2. Abra o **DBeaver** e conecte-se ao seu servidor MySQL local.
-3. Vá em **Arquivo > Abrir Arquivo...** e selecione `sql/schema.sql`.
+3. Vá em **Arquivo > Abrir Arquivo...** e selecione `SQL/projetojeves-update.sql`.
 4. Execute o script com `Alt + X` (Executar Script SQL).
-5. O banco `competicao_escolar` e todas as 12 tabelas serão criados automaticamente.
+5. O banco `projetojeves` e todas as 12 tabelas serão criados automaticamente.
 
 ---
 Desenvolvido para fins de estudo e prática em modelagem relacional SQL.
